@@ -55,16 +55,35 @@ sensors:
       # Mismo adaptador, "Upload Speed" = throughput/7. Opcional: sin él la gráfica de red
       # muestra solo la bajada.
       sensor_id: "/nic/%7BGUID%7D/throughput/7" # REEMPLAZAR
+    # Opcionales: sin ellos, la tarjeta del panel Sistema muestra menos datos.
+    - id: "cpu.clock"
+      label: "CPU MHz"
+      sensor_id: "/intelcpu/0/clock/1"          # REEMPLAZAR
+    - id: "cpu.power"
+      label: "CPU W"
+      sensor_id: "/intelcpu/0/power/0"          # REEMPLAZAR
+    - id: "gpu.load"
+      label: "GPU"
+      sensor_id: "/gpu-nvidia/0/load/0"          # REEMPLAZAR
+    - id: "gpu.clock"
+      label: "GPU MHz"
+      sensor_id: "/gpu-nvidia/0/clock/0"          # REEMPLAZAR
+    - id: "gpu.vram.used"
+      label: "VRAM"
+      sensor_id: "/gpu-nvidia/0/smalldata/1"          # REEMPLAZAR
+    - id: "gpu.vram.total"
+      label: "VRAM total"
+      sensor_id: "/gpu-nvidia/0/smalldata/2"
 
 # ---------------------------------------------------------------------------
-# Apps que más consumen (panel Sistema)
+# Procesos (la página solo usa la memoria total, para el % de RAM del panel Sistema)
 # ---------------------------------------------------------------------------
 # Una "app" es un ejecutable cuya ruta NO está bajo %SystemRoot%; sus procesos se
 # suman por nombre (Chrome = todos sus procesos). Toda la sección es opcional: sin
 # ella se usan estos valores.
 processes:
   interval_ms: 5000
-  top_n: 5                 # el panel muestra el top N por CPU y el top N por RAM
+  top_n: 5                 # top N por CPU y top N por RAM que envía el evento
   exclude: []              # nombres a ocultar, p. ej. ["panel.exe", "LibreHardwareMonitor.exe"]
   # Procesos cuya ruta Windows no deja leer sin elevación pero que sí cuentan como
   # app. vmmem / vmmemWSL es la VM de WSL2, donde vive el consumo real de Docker.

@@ -151,11 +151,9 @@ data: {"ts":"2026-11-23T08:14:05-06:00","state":"ok","memTotal":25553551360,"ite
   Windows no deja leer sin elevación (`vmmem`/`vmmemWSL`, donde vive el consumo de Docker
   con WSL2). Un proceso ilegible que no esté en esa lista se descarta.
 - El servidor envía la unión del top `top_n` por CPU y el top `top_n` por memoria,
-  ordenada por CPU; el cliente arma las dos columnas.
-- `memTotal` son los bytes de memoria física instalada, para que el cliente calcule la
-  cuota de cada app. Los umbrales de presentación (piso de ruido del 1 % de CPU y 2 % de
-  RAM, rojo desde el 10 %) y el promedio de las últimas 3 lecturas son del cliente: el
-  servidor no filtra ni promedia.
+  ordenada por CPU.
+- `memTotal` son los bytes de memoria física instalada. La página actual ya no muestra la
+  lista de apps: de este evento solo usa `memTotal`, para dibujar la RAM como porcentaje.
 - `state` es del dominio. Con `error` la lista es la última buena.
 
 ### Evento `docker`

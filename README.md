@@ -473,20 +473,15 @@ lados (o tocando la pestaña de arriba). Recuerda el último panel visto al reca
 
 | Panel | Contenido |
 |---|---|
-| Sistema | la mitad izquierda son **tres gráficas** (ventana de 1 o 5 min a tu elección): CPU y RAM con eje fijo de 0 a 100 %; temperaturas de CPU y GPU con mínimo fijo (20 °C) y máximo que se ajusta; y la bajada de red, también con máximo ajustable. Cada serie tiene su color y su valor en vivo. La derecha son las apps que más consumen, lo que suena y los botones de medios (⏮, −10 s, ▶/⏸, +10 s, ⏭) |
+| Sistema | cuadrícula 3×2. Arriba: **CPU** (uso, GHz, W), **GPU** (uso, VRAM, GHz) y **RAM** (GB usados en un medidor semicircular). Abajo: **temperaturas** de CPU y GPU en medidores semicirculares de verde a rojo, y **red** (bajada y subida en Mb/s, dos líneas) a doble ancho. Las líneas no llevan ejes: muestran la tendencia de 1 o 5 min a tu elección |
 | Docker | encender/apagar Docker Desktop; los contenedores de un mismo proyecto de Compose salen como **un solo padre** (CPU y RAM sumadas). **Toda tarjeta** (padre, hijo o contenedor suelto) tiene Encender, Apagar y Abrir. "Abrir" muestra los logs: en un padre, una vista con los contenedores a la izquierda y los logs de todo el grupo a la derecha, mezclados por hora y con un color por contenedor; en un hijo o suelto, solo los suyos. "← Volver" regresa a donde estabas |
 | Pipelines | la tarjeta de la VM (nombre, estado, CPU y RAM del PC, y Encender/Apagar; apagar es un apagado ordenado del invitado) y el estado de los pipelines; "En espera" mientras no haya ninguno configurado |
 
-**Gráficas.** Cuando un valor sube mucho se marca: pasa a ámbar desde el 80 % (CPU, RAM) o
-80 °C, y a rojo con ⚠, borde rojo parpadeante y la zona de peligro sombreada desde
-95 % de CPU, 92 % de RAM, 90 °C de CPU o 88 °C de GPU. El historial vive en la memoria de
-la página y se copia al teléfono cada 15 s para que una recarga no lo borre; el PC no guarda
-nada. Los umbrales son constantes de `web/index.html` (`SERIES`).
-
-**Apps que más consumen.** Cada lista muestra las 5 mejores por CPU o por RAM, con el
-promedio de las últimas 3 lecturas (15 s) para que no parpadeen, oculta el ruido bajo 1 %
-de CPU o 2 % de RAM (sin dejar menos de 3 filas: las de relleno salen atenuadas) y marca
-en **rojo** las que pasan del 10 %.
+**Alertas.** Número y borde de la tarjeta pasan a ámbar desde 80 % (CPU, RAM), 90 % (GPU)
+u 80 °C, y a rojo parpadeante desde 95 % de CPU, 92 % de RAM, 98 % de GPU o 90 °C. El
+historial vive en la memoria de la página y se copia al teléfono cada 15 s para que una
+recarga no lo borre; el PC no guarda nada. Los umbrales son constantes de `web/index.html`
+(`SERIES`).
 
 **Botones.** Los de medios no tienen espera: se pueden repetir al instante. Los de
 encender/apagar se bloquean por pares: al pulsar "encender" se bloquea y "apagar" queda

@@ -62,51 +62,38 @@
   h2 { font-size: .7rem; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
   .empty { color: var(--dim); padding: 14px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
 
-  /* ---- panel Multimedia (pm) and panel Sistema (p0: apps + network left, charts right) ---- */
-  #p0 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; overflow: hidden; }
-  .col { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
-  .colhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
-  .colhead h2 { margin: 0; }
-  .colhead small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
-
-  #winSel { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  #winSel button { background: none; border: 0; padding: 3px 12px; font-size: .75rem; color: var(--dim); }
-  #winSel button.on { background: #1b1b1b; color: var(--text); }
-
-  .chartbox { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-  .chart { flex: 1; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px 4px; display: flex; flex-direction: column; gap: 2px; transition: border-color .3s; }
-  .chart.warn { border-color: #6b5420; }
-  .chart.danger { border-color: var(--bad); animation: pulse 1.4s ease-in-out infinite; }
+  /* ---- panel Sistema (p0): 3x2 grid. Top: CPU, GPU, RAM. Bottom: temperatures, network (2 wide) ---- */
+  #p0 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: hidden; }
+  .card { min-width: 0; min-height: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 3px; font-variant-numeric: tabular-nums; }
+  .card.wide { grid-column: span 2; }
+  .card.warn { border-color: var(--warn); }
+  .card.danger { border-color: var(--bad); animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 50% { border-color: #5a1f1d; } }
-  .chead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; flex: none; font-size: .78rem; }
-  .ctitle { color: var(--dim); text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; }
-  .lg { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
-  .sw { width: 9px; height: 9px; border-radius: 50%; align-self: center; flex: none; }
-  .ln { color: var(--dim); }
-  .lv { font-size: 1.1rem; font-weight: 600; }
-  .lv.warn { color: var(--warn); }
-  .lv.danger { color: var(--bad); }
-  .lv.none { color: var(--dim); font-weight: 400; }
-  .lg .al { color: var(--bad); font-size: .9rem; }
+  .ctop { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+  .card h2 { margin: 0; }
+  .big { flex: none; display: flex; align-items: baseline; gap: 16px; font-size: 2rem; line-height: 1.1; font-weight: 600; white-space: nowrap; font-family: ui-monospace, 'Roboto Mono', monospace; }
+  .big small { font-size: .9rem; font-weight: 400; color: var(--dim); }
+  .big .warn { color: var(--warn); }
+  .big .danger { color: var(--bad); }
+  .sub { flex: none; color: var(--dim); font-size: .8rem; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cwrap { flex: 1; min-height: 0; position: relative; }
   .cwrap canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  /* semicircular gauge: the arc is drawn 0-100 (pathLength), the value sits inside it */
+  .gauge { flex: 1; min-width: 0; min-height: 0; position: relative; }
+  .gauge svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .gauge path { fill: none; stroke: #1a1a1a; stroke-width: 11; }
+  .gauge path.fill { stroke: var(--run); stroke-dasharray: 0 200; transition: stroke-dasharray .6s; }
+  .gauge text { fill: var(--text); text-anchor: middle; font: 600 19px ui-monospace, 'Roboto Mono', monospace; }
+  .gauge text.name { fill: var(--dim); font: 10px system-ui, sans-serif; }
+  .gauge #ramVal { font-size: 13px; }
+  .gauge #ramSub { font-size: 8px; }
+  .gauge text.warn { fill: var(--warn); }
+  .gauge text.danger { fill: var(--bad); }
+  .gauges { flex: 1; min-height: 0; display: flex; gap: 8px; }
 
-  #apps { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; align-content: start; }
-  #apps.stale, #apps.dead, #apps.error, #apps.unavailable { opacity: .45; }
-  .applist { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-  .applist h3 { margin: 0; font-size: .7rem; font-weight: 600; color: var(--dim); letter-spacing: .06em; }
-  .applist > div { display: flex; flex-direction: column; gap: 7px; }
-  .app { min-width: 0; }
-  .app.faint { opacity: .5; }
-  .app .row { display: flex; justify-content: space-between; gap: 6px; font-size: .85rem; }
-  .app .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .app .val { color: var(--dim); white-space: nowrap; }
-  .app.hot .val { color: var(--bad); font-weight: 600; }
-  .bar { height: 4px; background: #1a1a1a; border-radius: 2px; margin-top: 2px; overflow: hidden; }
-  .bar > i { display: block; height: 100%; background: var(--run); }
-  .bar.mem > i { background: var(--ok); }
-  .app.hot .bar > i { background: var(--bad); }
-  .quiet { color: var(--dim); font-size: .8rem; padding: 6px 0; }
+  #winSel { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  #winSel button { background: none; border: 0; padding: 2px 10px; font-size: .72rem; color: var(--dim); }
+  #winSel button.on { background: #1b1b1b; color: var(--text); }
 
   /* what is playing: a card on top of the media buttons */
   #pm { display: flex; flex-direction: row; gap: 12px; overflow: hidden; }
@@ -222,6 +209,7 @@
   .ll { white-space: pre-wrap; word-break: break-word; }
   .ll .ts { color: #555; margin-right: 6px; }
   .ll .tag { font-weight: 600; margin-right: 6px; }
+  .quiet { color: var(--dim); font-size: .8rem; padding: 6px 0; }
   #dLogs .quiet { padding: 10px; }
 
   /* ---- panel 3: virtual machine and pipelines ---- */
@@ -314,23 +302,44 @@
   </section>
 
   <section class="page" id="p0" aria-label="Sistema">
-    <div class="col">
-      <div class="colhead"><h2>Apps que más consumen<small id="appsNote">promedio de 15 s · rojo desde 10 %</small></h2></div>
-      <div id="apps">
-        <div class="applist"><h3>CPU</h3><div id="appsCpu"></div></div>
-        <div class="applist"><h3>RAM</h3><div id="appsMem"></div></div>
-      </div>
-      <div id="netBox" class="chartbox"></div>
+    <div class="card" id="cCpu">
+      <h2>CPU</h2>
+      <div class="big"><span id="cpuVal">—</span></div>
+      <div class="sub" id="cpuSub"></div>
+      <div class="cwrap"><canvas id="cpuLine"></canvas></div>
     </div>
-    <div class="col">
-      <div class="colhead">
-        <h2>Sistema</h2>
-        <div id="winSel" role="group" aria-label="Ventana de tiempo">
+    <div class="card" id="cGpu">
+      <h2>GPU</h2>
+      <div class="big"><span id="gpuVal">—</span></div>
+      <div class="sub" id="gpuSub"></div>
+      <div class="cwrap"><canvas id="gpuLine"></canvas></div>
+    </div>
+    <div class="card" id="cRam">
+      <h2>RAM</h2>
+      <div class="gauge"><svg viewBox="0 0 100 68"><path d="M8 52 A42 42 0 0 1 92 52"/><path class="fill" id="ramBar" pathLength="100" d="M8 52 A42 42 0 0 1 92 52"/><text id="ramVal" x="50" y="50">—</text><text class="name" x="50" y="65" id="ramSub"></text></svg></div>
+    </div>
+    <div class="card" id="cTemp">
+      <h2>Temperaturas</h2>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <linearGradient id="heat" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="92" y2="0">
+          <stop offset=".4" stop-color="#4cae62"/><stop offset=".75" stop-color="#d1a03a"/><stop offset=".92" stop-color="#d9534f"/>
+        </linearGradient>
+      </svg>
+      <div class="gauges">
+        <div class="gauge"><svg viewBox="0 0 100 68"><path d="M8 52 A42 42 0 0 1 92 52"/><path class="fill" id="tCpuBar" pathLength="100" d="M8 52 A42 42 0 0 1 92 52" style="stroke: url(#heat)"/><text id="tCpu" x="50" y="50">—</text><text class="name" x="50" y="65">CPU</text></svg></div>
+        <div class="gauge"><svg viewBox="0 0 100 68"><path d="M8 52 A42 42 0 0 1 92 52"/><path class="fill" id="tGpuBar" pathLength="100" d="M8 52 A42 42 0 0 1 92 52" style="stroke: url(#heat)"/><text id="tGpu" x="50" y="50">—</text><text class="name" x="50" y="65">GPU</text></svg></div>
+      </div>
+    </div>
+    <div class="card wide" id="cNet">
+      <div class="ctop">
+        <h2>Red</h2>
+        <div id="winSel" role="group" aria-label="Ventana de las gráficas">
           <button type="button" data-m="1">1 min</button>
           <button type="button" data-m="5">5 min</button>
         </div>
       </div>
-      <div id="charts" class="chartbox"></div>
+      <div class="big"><span id="netDown">—</span><span id="netUp">—</span></div>
+      <div class="cwrap"><canvas id="netLine"></canvas></div>
     </div>
   </section>
 
@@ -388,13 +397,6 @@
   var CONFIRM_MS = 3000;       // window for the second tap on a destructive action
   var LOGS_EVERY_MS = 3000;    // refresh of the open log view
   var INTENT_GRACE_MS = 8000;  // after a start/stop finished, how long a press may outrank what is observed
-  // Top apps: each list shows the best TOP_SHOWN by a 3-reading average, hides noise below
-  // the floor (but never leaves fewer than MIN_SHOWN rows), and turns red from HOT.
-  var HOT = 10;                // % of total CPU / of total RAM
-  var FLOOR_CPU = 1;           // %
-  var FLOOR_RAM = 2;           // %
-  var MIN_SHOWN = 3;
-  var SMOOTH_N = 3;            // readings averaged (5 s apart)
   var HIST_KEEP_MS = 6 * 60000;
   var HIST_KEY = 'calistoHist';
   var WINDOW_KEY = 'calistoWindow';
@@ -434,8 +436,6 @@
   var gotSensors = false;      // a sensors event has arrived (so a missing sensor is really missing)
   var memTotalGiB = 0;         // from the processes event; turns used GB into a share
   var chartMin = 1;            // time window of the charts, in minutes
-  var charts = [];             // [{def, el, canvas, legend: {key -> {lv, al, sw}}}]
-  var procSnaps = [];          // last SMOOTH_N processes readings
   var buttons = {};            // static action id -> ui
   var dockUIs = [];            // buttons of the last docker render
   var confirmRequired = [];
@@ -457,7 +457,6 @@
   var volNext = null;          // newest level waiting for it
   var mediaAt = 0;             // Date.now() when lastMedia arrived
   var lastVM = null;
-  var topShown = 5;
   var detail = null;           // open detail view: {kind: 'project'|'container', key, title, back}
   var es = null;               // the EventSource
   var lastRestart = 0;
@@ -552,21 +551,26 @@
   // it); the PC stores nothing. Colours, ranges and the "danger" levels are presentation,
   // so they are decided here.
 
-  var DANGER_RED = '#ff4d4d';
+  // Everything a card shows; only these are kept in the history.
   var SERIES = {
-    'cpu.load': { name: 'CPU', color: '#4a90d9', warn: 80, danger: 95 },      // % of CPU
-    'ram.used': { name: 'RAM', color: '#b07cd9', warn: 80, danger: 92 },      // % of installed RAM
-    'cpu.temp': { name: 'CPU', color: '#ff8a5c', warn: 80, danger: 90 },      // °C
-    'gpu.temp': { name: 'GPU', color: '#3ec9c9', warn: 80, danger: 88 },      // °C
-    'net.down': { name: '↓ Bajada', color: '#e86fb0' },
-    'net.up': { name: '↑ Subida', color: '#b8d84a' }                       // optional: only if the PC reports it
+    'cpu.load': { color: '#4a90d9', warn: 80, danger: 95 },      // % of CPU
+    'cpu.clock': {},                                             // MHz
+    'cpu.power': {},                                             // W
+    'cpu.temp': { warn: 80, danger: 90 },                        // °C
+    'gpu.load': { color: '#3ec9c9', warn: 90, danger: 98 },      // % of GPU
+    'gpu.clock': {},                                             // MHz
+    'gpu.vram.used': {},                                         // MB
+    'gpu.vram.total': {},                                        // MB
+    'gpu.temp': { warn: 80, danger: 90 },                        // °C
+    'ram.used': { warn: 80, danger: 92 },                        // % of installed RAM
+    'net.down': { color: '#e86fb0' },                            // B/s
+    'net.up': { color: '#b8d84a' }                               // B/s, optional
   };
-  var CHART_DEFS = [
-    { title: 'CPU y RAM', keys: ['cpu.load', 'ram.used'], axis: 'pct', box: 'charts' },       // fixed 0-100 %
-    { title: 'Temperaturas', keys: ['cpu.temp', 'gpu.temp'], axis: 'temp', box: 'charts' },   // fixed minimum, moving maximum
-    { title: 'Red', keys: ['net.down', 'net.up'], axis: 'net', box: 'netBox' }                          // fixed minimum, moving maximum
+  var SPARKS = [
+    { canvas: 'cpuLine', keys: ['cpu.load'], max: 100, area: true },
+    { canvas: 'gpuLine', keys: ['gpu.load'], max: 100, area: true },
+    { canvas: 'netLine', keys: ['net.down', 'net.up'] }          // no max: follows the peak
   ];
-  var TEMP_MIN = 20;
   var GAP_MS = 20000;          // a longer silence breaks the line
 
   function loadHist() {
@@ -609,112 +613,76 @@
     });
   });
 
-  // The value as plotted: RAM becomes a share of the installed memory so it shares the
-  // 0-100 axis with the CPU. Null while the total is not known yet.
-  function plotted(key, v) {
-    if (key === 'ram.used') { return memTotalGiB > 0 ? v / memTotalGiB * 100 : null; }
-    return v;
-  }
-  function levelOf(key, pv) {
+  function levelOf(key, v) {
     var d = SERIES[key];
-    if (pv === null || !d) { return 0; }
-    return d.danger && pv >= d.danger ? 2 : d.warn && pv >= d.warn ? 1 : 0;
+    if (v === null || !d) { return 0; }
+    return d.danger && v >= d.danger ? 2 : d.warn && v >= d.warn ? 1 : 0;
   }
+  function levelClass(l) { return l === 2 ? 'danger' : l === 1 ? 'warn' : ''; }
   function latest(key) {
     var a = hist[key];
     if (!a || !a.length || sensorState[key] !== 'ok') { return null; }
     var pt = a[a.length - 1];
     return Date.now() - pt.t < 30000 ? pt.v : null;
   }
-  function shortBytes(v) {
-    if (v >= 1e6) { return (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + ' MB/s'; }
-    if (v >= 1e3) { return Math.round(v / 1e3) + ' KB/s'; }
-    return Math.round(v) + ' B/s';
+
+  // Big value with its alert colour. lv is what the thresholds compare against.
+  function paintBig(id, key, text, lv) {
+    var lvl = levelOf(key, lv), e = $(id);
+    e.textContent = text === null ? '—' : text;
+    e.setAttribute('class', levelClass(lvl));   // works on SVG text too
+    return lvl;
   }
-  function niceCeil(v) {
-    var m = Math.max(v, 100e3);
-    var p = Math.pow(10, Math.floor(Math.log(m) / Math.LN10));
-    var f = m / p;
-    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  function paintCard(id, lvl) { $(id).classList.remove('warn', 'danger'); if (lvl) { $(id).classList.add(levelClass(lvl)); } }
+  function paintGauge(id, pct) { $(id).style.strokeDasharray = Math.min(100, Math.max(0, pct || 0)) + ' 200'; }
+  function missing(key) { return gotSensors && !(key in sensorState); }   // the PC does not report this sensor
+  function maybe(v, fmt) { return v === null ? null : fmt(v); }
+  function joined(parts) { return parts.filter(function (x) { return x !== null; }).join(' · '); }
+  function ghz(v) { return (v / 1000).toFixed(1) + ' GHz'; }
+  function pct(v) { return Math.round(v) + '%'; }
+  function deg(v) { return Math.round(v) + '°'; }
+  // network speeds in bits per second, as connections are sold
+  function bits(v) {
+    var m = v * 8 / 1e6;
+    return m >= 1 ? m.toFixed(m >= 100 ? 0 : 1) + ' Mb/s' : Math.round(v * 8 / 1e3) + ' Kb/s';
   }
 
-  // Window [t0, t1] -> the highest value any of the chart's series reached in it.
-  function peak(def, t0, key2val) {
-    var m = 0;
-    def.keys.forEach(function (k) {
-      (hist[k] || []).forEach(function (pt) { if (pt.t >= t0) { var v = key2val ? key2val(k, pt.v) : pt.v; if (v !== null && v > m) { m = v; } } });
-    });
-    return m;
+  function updateCards() {
+    var cpu = latest('cpu.load');
+    paintCard('cCpu', paintBig('cpuVal', 'cpu.load', maybe(cpu, pct), cpu));
+    $('cpuSub').textContent = joined([maybe(latest('cpu.clock'), ghz), maybe(latest('cpu.power'), function (v) { return Math.round(v) + ' W'; })]);
+
+    var gpu = latest('gpu.load');
+    paintCard('cGpu', paintBig('gpuVal', 'gpu.load', maybe(gpu, pct), gpu));
+    var vu = latest('gpu.vram.used'), vt = latest('gpu.vram.total');
+    $('gpuSub').textContent = missing('gpu.load') ? 'Sin sensor gpu.load' : joined([
+      vu === null ? null : 'VRAM ' + (vu / 1024).toFixed(1) + (vt === null ? '' : ' / ' + (vt / 1024).toFixed(0)) + ' GB',
+      maybe(latest('gpu.clock'), ghz)]);
+
+    var ram = latest('ram.used');
+    var share = ram !== null && memTotalGiB > 0 ? ram / memTotalGiB * 100 : null;
+    var rl = paintBig('ramVal', 'ram.used', maybe(ram, function (v) { return v.toFixed(1) + ' GB'; }), share);
+    paintCard('cRam', rl);
+    $('ramSub').textContent = share === null ? '' : Math.round(share) + ' % de ' + Math.round(memTotalGiB) + ' GB';
+    paintGauge('ramBar', share);
+
+    var tc = latest('cpu.temp'), tg = latest('gpu.temp');
+    paintCard('cTemp', Math.max(paintBig('tCpu', 'cpu.temp', maybe(tc, deg), tc), paintBig('tGpu', 'gpu.temp', maybe(tg, deg), tg)));
+    paintGauge('tCpuBar', tc);     // the arc spans 0-100 °C
+    paintGauge('tGpuBar', tg);
+
+    var down = latest('net.down'), up = latest('net.up');
+    $('netDown').textContent = '↓ ' + (down === null ? '—' : bits(down));
+    $('netDown').style.color = SERIES['net.down'].color;
+    $('netUp').textContent = missing('net.up') ? '' : '↑ ' + (up === null ? '—' : bits(up));
+    $('netUp').style.color = SERIES['net.up'].color;
   }
 
-  function axisOf(def, t0) {
-    if (def.axis === 'pct') { return { min: 0, max: 100, ticks: [0, 50, 100], fmt: function (v) { return Math.round(v) + '%'; } }; }
-    if (def.axis === 'temp') {
-      var top = Math.max(60, Math.min(120, Math.ceil((peak(def, t0) + 8) / 10) * 10));
-      return { min: TEMP_MIN, max: top, ticks: [TEMP_MIN, Math.round((TEMP_MIN + top) / 2), top], fmt: function (v) { return Math.round(v) + '°'; } };
-    }
-    var mx = niceCeil(peak(def, t0) * 1.15);
-    return { min: 0, max: mx, ticks: [0, mx / 2, mx], fmt: shortBytes };
-  }
-
-  function legendText(key, v) {
-    if (v === null) { return '—'; }
-    if (key === 'ram.used') {
-      var pv = plotted(key, v);
-      return v.toFixed(1) + ' GB' + (pv === null ? '' : ' · ' + Math.round(pv) + '%');
-    }
-    if (key === 'net.down' || key === 'net.up') { return shortBytes(v); }
-    if (key === 'cpu.load') { return Math.round(v) + ' %'; }
-    return Math.round(v) + '°C';
-  }
-
-  function buildCharts() {
-    $('charts').textContent = ''; $('netBox').textContent = '';
-    charts = CHART_DEFS.map(function (def) {
-      var root = el('div', 'chart');
-      var head = el('div', 'chead');
-      head.appendChild(el('span', 'ctitle', def.title));
-      var legend = {};
-      def.keys.forEach(function (k) {
-        var d = SERIES[k];
-        var lg = el('span', 'lg');
-        var sw = el('i', 'sw'); sw.style.background = d.color;
-        var lv = el('b', 'lv none', '—');
-        var al = el('span', 'al');
-        lg.appendChild(sw); lg.appendChild(el('span', 'ln', d.name)); lg.appendChild(lv); lg.appendChild(al);
-        head.appendChild(lg);
-        legend[k] = { root: lg, lv: lv, al: al };
-      });
-      var wrap = el('div', 'cwrap');
-      var canvas = document.createElement('canvas');
-      wrap.appendChild(canvas);
-      root.appendChild(head); root.appendChild(wrap);
-      $(def.box).appendChild(root);
-      return { def: def, el: root, canvas: canvas, legend: legend };
-    });
-  }
-
-  // Legend values, danger marks and the panel's border follow the latest readings.
-  function updateLegends() {
-    charts.forEach(function (ch) {
-      var worst = 0;
-      ch.def.keys.forEach(function (k) {
-        var v = latest(k), lg = ch.legend[k];
-        lg.root.style.display = gotSensors && !(k in sensorState) ? 'none' : '';   // the PC does not report this sensor
-        var lvl = v === null ? 0 : levelOf(k, plotted(k, v));
-        worst = Math.max(worst, lvl);
-        lg.lv.textContent = legendText(k, v);
-        lg.lv.className = 'lv' + (v === null ? ' none' : lvl === 2 ? ' danger' : lvl === 1 ? ' warn' : '');
-        lg.al.textContent = lvl === 2 ? '⚠' : '';
-      });
-      ch.el.className = 'chart' + (worst === 2 ? ' danger' : worst === 1 ? ' warn' : '');
-    });
-  }
-
-  function drawChart(ch, now) {
-    var cv = ch.canvas;
+  // A sparkline: the trend only, no grid and no axis labels (the big number is the value).
+  function drawSpark(def, now) {
+    var cv = $(def.canvas);
     var w = cv.clientWidth, h = cv.clientHeight;
-    if (w < 40 || h < 20) { return; }
+    if (w < 40 || h < 10) { return; }
     var dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
@@ -724,70 +692,40 @@
     g.clearRect(0, 0, w, h);
 
     var win = chartMin * 60000, t0 = now - win;
-    var ax = axisOf(ch.def, t0);
-    var L = 40, R = 4, T = 4, B = 12;
-    var pw = w - L - R, ph = h - T - B;
-    var X = function (t) { return L + (t - t0) / win * pw; };
-    var Y = function (v) { return T + (1 - (Math.min(Math.max(v, ax.min), ax.max) - ax.min) / (ax.max - ax.min)) * ph; };
-
-    // danger zone: from the lowest danger level of the chart's series up to the top
-    var dz = null;
-    ch.def.keys.forEach(function (k) {
-      var d = SERIES[k];
-      if (d.danger && d.danger > ax.min && d.danger < ax.max && (dz === null || d.danger < dz)) { dz = d.danger; }
-    });
-    if (dz !== null) {
-      g.fillStyle = 'rgba(255,77,77,.09)';
-      g.fillRect(L, T, pw, Y(dz) - T);
-      g.strokeStyle = 'rgba(255,77,77,.45)';
-      g.setLineDash([3, 3]);
-      g.beginPath(); g.moveTo(L, Y(dz)); g.lineTo(L + pw, Y(dz)); g.stroke();
-      g.setLineDash([]);
+    var max = def.max;
+    if (!max) {
+      max = 100e3;   // B/s floor, so an idle link does not look busy
+      def.keys.forEach(function (k) { (hist[k] || []).forEach(function (pt) { if (pt.t >= t0 && pt.v > max) { max = pt.v; } }); });
+      max *= 1.1;
     }
+    var X = function (t) { return (t - t0) / win * w; };
+    var Y = function (v) { return 2 + (1 - Math.min(Math.max(v, 0), max) / max) * (h - 4); };
 
-    // grid and value labels
-    g.font = '9px system-ui, sans-serif';
-    g.textBaseline = 'middle';
-    g.textAlign = 'right';
-    ax.ticks.forEach(function (tv) {
-      g.strokeStyle = '#1c1c1c';
-      g.beginPath(); g.moveTo(L, Y(tv)); g.lineTo(L + pw, Y(tv)); g.stroke();
-      g.fillStyle = '#6a6a6a';
-      g.fillText(ax.fmt(tv), L - 4, Math.min(Math.max(Y(tv), T + 4), T + ph - 4));
-    });
-    g.textBaseline = 'alphabetic';
-    g.textAlign = 'left';
-    g.fillStyle = '#555';
-    g.fillText('−' + (chartMin === 1 ? '60 s' : '5 min'), L, h - 1);
-    g.textAlign = 'right';
-    g.fillText('ahora', L + pw, h - 1);
-
-    // series
-    ch.def.keys.forEach(function (k) {
-      var d = SERIES[k];
-      var pts = (hist[k] || []).filter(function (pt) { return pt.t >= t0 - GAP_MS && pt.t <= now; });
-      var xy = pts.map(function (pt) { var pv = plotted(k, pt.v); return pv === null ? null : { x: X(pt.t), y: Y(pv), t: pt.t, pv: pv }; });
-      g.strokeStyle = d.color; g.lineWidth = 1.8; g.lineJoin = 'round';
-      g.beginPath();
-      var prev = null;
-      xy.forEach(function (q) {
-        if (!q) { prev = null; return; }
-        if (prev && q.t - prev.t <= GAP_MS) { g.lineTo(q.x, q.y); } else { g.moveTo(q.x, q.y); }
-        prev = q;
+    def.keys.forEach(function (k) {
+      var color = SERIES[k].color;
+      var runs = [], run = null, prev = 0;
+      (hist[k] || []).forEach(function (pt) {
+        if (pt.t < t0 - GAP_MS || pt.t > now) { return; }
+        if (!run || pt.t - prev > GAP_MS) { run = []; runs.push(run); }
+        run.push({ x: X(pt.t), y: Y(pt.v) });
+        prev = pt.t;
       });
-      g.stroke();
-      // the live reading: a dot at the newest point, red when that value is in danger
-      var last = prev;
-      if (last && sensorState[k] === 'ok') {
-        g.fillStyle = levelOf(k, last.pv) === 2 ? DANGER_RED : d.color;
-        g.beginPath(); g.arc(Math.min(last.x, L + pw - 2), last.y, 3, 0, 6.2832); g.fill();
-      }
+      runs.forEach(function (r) {
+        g.beginPath();
+        r.forEach(function (q, i) { if (i) { g.lineTo(q.x, q.y); } else { g.moveTo(q.x, q.y); } });
+        g.strokeStyle = color; g.lineWidth = 1.8; g.lineJoin = 'round';
+        g.stroke();
+        if (def.area && r.length > 1) {
+          g.lineTo(r[r.length - 1].x, h); g.lineTo(r[0].x, h);
+          g.fillStyle = color; g.globalAlpha = 0.18; g.fill(); g.globalAlpha = 1;
+        }
+      });
     });
   }
 
   function drawCharts() {
     var now = Date.now();
-    charts.forEach(function (ch) { drawChart(ch, now); });
+    SPARKS.forEach(function (def) { drawSpark(def, now); });
   }
 
   function renderSensors(data) {
@@ -800,7 +738,7 @@
       if (!a.length || now - a[a.length - 1].t > 800) { a.push({ t: now, v: it.value }); }
     });
     pruneHist();
-    updateLegends();
+    updateCards();
     drawCharts();
   }
 
@@ -1020,76 +958,10 @@
     refreshMediaButtons();
   }
 
-  // ---- top apps ----
-  // Server readings are 5 s apart and an app near a threshold would blink in and out, so
-  // every value is the average of the last SMOOTH_N readings (an app missing from a
-  // reading counts as 0, so a departing app fades instead of vanishing).
-
-  function smoothed() {
-    var n = procSnaps.length, acc = {}, total = 0;
-    procSnaps.forEach(function (snap) {
-      total = snap.total || total;
-      snap.items.forEach(function (it) {
-        var a = acc[it.id] || (acc[it.id] = { label: it.label, count: it.count, cpu: 0, mem: 0 });
-        a.label = it.label; a.count = it.count; a.cpu += it.cpu; a.mem += it.mem;
-      });
-    });
-    return {
-      total: total,
-      items: Object.keys(acc).map(function (id) {
-        return { id: id, label: acc[id].label, count: acc[id].count, cpu: acc[id].cpu / n, mem: acc[id].mem / n };
-      })
-    };
-  }
-
-  function appRow(it, valueText, pct, barClass, scale, faint) {
-    var row = el('div', 'app' + (pct >= HOT ? ' hot' : '') + (faint ? ' faint' : ''));
-    var line = el('div', 'row');
-    var name = it.label.replace(/\.exe$/i, '') + (it.count > 1 ? ' ×' + it.count : '');
-    line.appendChild(el('span', 'nm', name));
-    line.appendChild(el('span', 'val', valueText));
-    var bar = el('div', 'bar ' + barClass);
-    var fill = document.createElement('i');
-    fill.style.width = Math.max(2, Math.min(100, pct / scale * 100)) + '%';
-    bar.appendChild(fill);
-    row.appendChild(line); row.appendChild(bar);
-    return row;
-  }
-
-  // rows: [{it, v}] best first. Keep the top topShown, drop those under the floor, but
-  // never fewer than MIN_SHOWN (the extras are drawn faint).
-  function pick(rows, floor) {
-    var top = rows.slice(0, topShown);
-    var keep = top.filter(function (r) { return r.v >= floor; });
-    if (keep.length >= Math.min(MIN_SHOWN, top.length)) { return keep.map(function (r) { return { r: r, faint: false }; }); }
-    return top.slice(0, MIN_SHOWN).map(function (r) { return { r: r, faint: r.v < floor }; });
-  }
-
-  function fillApps(box, picked, unit, barClass, text) {
-    box.textContent = '';
-    if (!picked.length) { box.appendChild(el('div', 'quiet', 'Sin datos aún')); return; }
-    var scale = Math.max(HOT * 2, picked[0].r.v);
-    picked.forEach(function (p) { box.appendChild(appRow(p.r.it, text(p.r), p.r.v, barClass, scale, p.faint)); });
-  }
-
+  // ---- processes ----
+  // Only the installed memory is used: it turns the RAM chart's GB into a share.
   function renderProcesses(data) {
-    $('apps').className = data.state === 'ok' ? '' : data.state;
-    if (data.memTotal) { memTotalGiB = data.memTotal / 1073741824; updateLegends(); }
-    var items = data.items || [];
-    if (data.state !== 'ok' && !items.length) {
-      var why = STATE_TEXT[data.state] || data.state;
-      [$('appsCpu'), $('appsMem')].forEach(function (b) { b.textContent = ''; b.appendChild(el('div', 'quiet', why)); });
-      return;
-    }
-    if (data.state === 'ok') {
-      procSnaps.push({ items: items, total: data.memTotal || 0 });
-      if (procSnaps.length > SMOOTH_N) { procSnaps.shift(); }
-    }
-    var sm = smoothed();
-    var cpuRows = sm.items.map(function (it) { return { it: it, v: it.cpu }; }).sort(function (a, b) { return b.v - a.v; });
-    var memRows = sm.total > 0 ? sm.items.map(function (it) { return { it: it, v: it.mem / sm.total * 100 }; }).sort(function (a, b) { return b.v - a.v; }) : [];
-    fillApps($('appsCpu'), pick(cpuRows, FLOOR_CPU), '%', 'cpu', function (r) { return r.v.toFixed(1) + ' %'; });
-    fillApps($('appsMem'), pick(memRows, FLOOR_RAM), '%', 'mem', function (r) { return formatBytes(r.it.mem) + ' · ' + Math.round(r.v) + ' %'; });
+    if (data.memTotal) { memTotalGiB = data.memTotal / 1073741824; updateCards(); }
   }
 
   // ---- virtual machine ----
@@ -1693,7 +1565,6 @@
     listen(es, 'hello', function (h) {
       confirmRequired = h.confirmRequired || [];
       dockerEnabled = (h.dynamicActions || []).length > 0;
-      topShown = h.processesTopN || 5;
       buildButtons(h.actions || []);
       if (!dockerEnabled) {
         $('containers').textContent = '';
@@ -1752,12 +1623,11 @@
     toast('Token borrado');
   });
 
-  setInterval(function () { refreshStatus(); paintMedia(); watchdog(); drawCharts(); }, 1000);
+  setInterval(function () { refreshStatus(); paintMedia(); watchdog(); updateCards(); drawCharts(); }, 1000);
   loadHist();
   readChartWindow();
   paintWindowSel();
-  buildCharts();
-  updateLegends();
+  updateCards();
   drawCharts();
   refreshStatus();
   connect();
