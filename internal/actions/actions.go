@@ -57,6 +57,10 @@ type Deps struct {
 	// AppVolume sets one app's volume (0-100); HasApp is HasSession for audio apps.
 	AppVolume func(ctx context.Context, id string, pct int) error
 	HasApp    func(id string) bool
+	// CloseApp closes one open app; HasOpenApp reports whether the server listed that id
+	// in its last poll.
+	CloseApp   func(ctx context.Context, id string) error
+	HasOpenApp func(id string) bool
 }
 
 // spec is a process (argv), a media key (vk), a relative seek or a volume level; exactly
@@ -83,6 +87,7 @@ type Executor struct {
 	now     func() time.Time
 	docker  bool // container.* and project.* are accepted
 	volume  bool // media.volume.<0-100> is accepted
+	apps    bool // app.kill.<id> is accepted
 
 	mu      sync.Mutex
 	running map[string]string // action id -> exec id (non-media actions only)
@@ -102,6 +107,7 @@ func New(base context.Context, cfg config.Actions, deps Deps) *Executor {
 		running: map[string]string{},
 		docker:  cfg.Docker.Enabled,
 		volume:  cfg.Media.Enabled,
+		apps:    cfg.Apps.Enabled,
 	}
 	add := func(id string, s spec) {
 		e.specs[id] = s
@@ -190,6 +196,13 @@ func (e *Executor) resolve(id string) (spec, bool) {
 	}
 	if rest, ok := strings.CutPrefix(id, "media.app.volume."); ok {
 		return e.resolveAppVolume(rest)
+	}
+	if aid, ok := strings.CutPrefix(id, "app.kill."); ok {
+		if !e.apps || e.deps.CloseApp == nil || e.deps.HasOpenApp == nil || !hub.ValidShortID(aid) || !e.deps.HasOpenApp(aid) {
+			return spec{}, false
+		}
+		closeApp := e.deps.CloseApp
+		return spec{call: func(ctx context.Context) error { return closeApp(ctx, aid) }}, true
 	}
 	if !e.docker {
 		return spec{}, false

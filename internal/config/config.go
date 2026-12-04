@@ -133,7 +133,11 @@ type Actions struct {
 	TimeoutMs int `yaml:"timeout_ms"`
 	// RateLimitMs is deprecated and ignored: there is no global rate limit any more
 	// (see ARCHITECTURE §4). It stays so an existing config.yaml still loads.
-	RateLimitMs     int      `yaml:"rate_limit_ms"`
+	RateLimitMs int `yaml:"rate_limit_ms"`
+	// Apps enables the task list and app.kill.<id>. Off unless asked for.
+	Apps struct {
+		Enabled bool `yaml:"enabled"`
+	} `yaml:"apps"`
 	ConfirmRequired []string `yaml:"confirm_required"`
 	Docker          Docker   `yaml:"docker"`
 	VMware          VMware   `yaml:"vmware"`

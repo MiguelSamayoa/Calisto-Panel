@@ -49,6 +49,9 @@ type Hub struct {
 	once sync.Once
 
 	hello           []byte
+	appsOn          bool
+	appsDom         domain
+	openApps        []OpenApp
 	keepalive       time.Duration
 	sensorsStale    time.Duration
 	sensorsDead     time.Duration
@@ -136,6 +139,7 @@ func New(cfg *config.Config, actionIDs []string) (*Hub, error) {
 		dockerOn:  cfg.Actions.Docker.Enabled,
 		mediaOn:   cfg.Actions.Media.Enabled,
 		vmOn:      cfg.Actions.VMware.Enabled,
+		appsOn:    cfg.Actions.Apps.Enabled,
 	}
 	stale := time.Duration(cfg.Server.StaleMs) * time.Millisecond
 	dead := time.Duration(cfg.Server.DeadMs) * time.Millisecond
@@ -176,6 +180,12 @@ func New(cfg *config.Config, actionIDs []string) (*Hub, error) {
 			if !slices.Contains(confirm, id) {
 				confirm = append(confirm, id)
 			}
+		}
+	}
+	if cfg.Actions.Apps.Enabled {
+		dynamic = append(dynamic, "app.kill")
+		if !slices.Contains(confirm, "app.kill") {
+			confirm = append(confirm, "app.kill") // closing an app always asks twice
 		}
 	}
 	hello, err := json.Marshal(map[string]any{

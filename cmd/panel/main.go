@@ -61,10 +61,18 @@ func run(configPath string) error {
 	mediaSession := winutil.StartMedia(ctx)
 	mediaPoke := make(chan struct{}, 1)
 	exec := actions.New(ctx, cfg.Actions, actions.Deps{
-		Run:    winutil.Run,
-		Keys:   winutil.SendMediaKey,
-		Seek:   mediaSession.SeekBy,
-		Volume: mediaSession.SetVolume,
+		Run: winutil.Run,
+		CloseApp: appCloser{
+			filter:    newProcFilter(os.Getenv("SystemRoot"), cfg.Processes),
+			processes: winutil.Processes,
+			windows:   winutil.AppWindows,
+			close:     winutil.CloseWindow,
+			kill:      winutil.Kill,
+		}.Close,
+		HasOpenApp: func(id string) bool { return h.HasOpenApp(id) },
+		Keys:       winutil.SendMediaKey,
+		Seek:       mediaSession.SeekBy,
+		Volume:     mediaSession.SetVolume,
 		AfterMedia: func() {
 			select {
 			case mediaPoke <- struct{}{}:
@@ -104,7 +112,7 @@ func run(configPath string) error {
 		client := lhm.NewClient(cfg.Sensors.URL, time.Duration(cfg.Sensors.TimeoutMs)*time.Millisecond)
 		pollSensors(ctx, cfg.Sensors, client, h, log)
 	})
-	start(func() { pollProcesses(ctx, cfg.Processes, os.Getenv("SystemRoot"), h, log) })
+	start(func() { pollProcesses(ctx, cfg.Processes, os.Getenv("SystemRoot"), cfg.Actions.Apps.Enabled, h, log) })
 	if cfg.Actions.Docker.Enabled {
 		start(func() { pollDocker(ctx, cfg.Containers, winutil.Output, h, log) })
 	}

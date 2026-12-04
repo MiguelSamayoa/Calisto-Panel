@@ -135,6 +135,10 @@ ci:
 # Lista cerrada. El cliente solo envía un actionId; ningún valor del cliente entra
 # en el argv. Ver D-16 y ARCHITECTURE §4.
 actions:
+  # Pestaña Apps: lista las apps con ventana y permite cerrarlas desde el teléfono
+  # (cierre normal; forzado solo si no responde). Apagada si no se activa.
+  apps:
+    enabled: true
   timeout_ms: 60000
   # Obsoleto: ya no hay límite de frecuencia global (ver ARCHITECTURE §4). Se acepta y
   # se ignora para que una configuración antigua siga cargando.

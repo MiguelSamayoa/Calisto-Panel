@@ -476,6 +476,12 @@ lados (o tocando la pestaña de arriba). Recuerda el último panel visto al reca
 | Sistema | cuadrícula 3×2. Arriba: **CPU** (uso, GHz, W), **GPU** (uso, VRAM, GHz) y **RAM** (GB usados en un medidor semicircular). Abajo: **temperaturas** de CPU y GPU en medidores semicirculares de verde a rojo, y **red** (bajada y subida en Mb/s, dos líneas) a doble ancho. Las líneas no llevan ejes: muestran la tendencia de 1 o 5 min a tu elección |
 | Docker | encender/apagar Docker Desktop; los contenedores de un mismo proyecto de Compose salen como **un solo padre** (CPU y RAM sumadas). **Toda tarjeta** (padre, hijo o contenedor suelto) tiene Encender, Apagar y Abrir. "Abrir" muestra los logs: en un padre, una vista con los contenedores a la izquierda y los logs de todo el grupo a la derecha, mezclados por hora y con un color por contenedor; en un hijo o suelto, solo los suyos. "← Volver" regresa a donde estabas |
 | Pipelines | la tarjeta de la VM (nombre, estado, CPU y RAM del PC, y Encender/Apagar; apagar es un apagado ordenado del invitado) y el estado de los pipelines; "En espera" mientras no haya ninguno configurado |
+| Apps | las apps abiertas con su CPU y RAM, y un botón para cerrar cada una |
+
+**Apps.** La pestaña Apps lista las aplicaciones con ventana. "Cerrar" equivale a pulsar la ✕
+(puede pedir guardar en el PC). Si Windows dice que no responde, el botón pasa a "Forzar
+cierre" y **se pierde lo no guardado**. Pide dos toques y el token. Se activa con
+`actions.apps.enabled`.
 
 **Alertas.** Número y borde de la tarjeta pasan a ámbar desde 80 % (CPU, RAM), 90 % (GPU)
 u 80 °C, y a rojo parpadeante desde 95 % de CPU, 92 % de RAM, 98 % de GPU o 90 °C. El

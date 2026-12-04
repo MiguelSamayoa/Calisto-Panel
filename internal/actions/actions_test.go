@@ -560,3 +560,31 @@ func TestSessionAndAppActionsOnlyForListedIDs(t *testing.T) {
 		t.Fatalf("calls = %v, want exactly the two valid ones", calls)
 	}
 }
+
+func TestAppKillOnlyForListedIDsWhenEnabled(t *testing.T) {
+	var got []string
+	deps := Deps{
+		Report:     func(hub.ActionUpdate) {},
+		Log:        slog.New(slog.NewTextHandler(io.Discard, nil)),
+		CloseApp:   func(_ context.Context, id string) error { got = append(got, id); return nil },
+		HasOpenApp: func(id string) bool { return id == "0123456789ab" },
+	}
+	cfg := testCfg()
+	if _, err := New(context.Background(), cfg, deps).Do("app.kill.0123456789ab"); !errors.Is(err, ErrUnknown) {
+		t.Fatalf("disabled: err = %v, want ErrUnknown", err)
+	}
+	cfg.Apps.Enabled = true
+	ex := New(context.Background(), cfg, deps)
+	for _, id := range []string{"app.kill.ffffffffffff", "app.kill.chrome.exe", "app.kill.0123456789ab.x", "app.kill.1234", "app.kill."} {
+		if _, err := ex.Do(id); !errors.Is(err, ErrUnknown) {
+			t.Errorf("%q: err = %v, want ErrUnknown", id, err)
+		}
+	}
+	if _, err := ex.Do("app.kill.0123456789ab"); err != nil {
+		t.Fatal(err)
+	}
+	ex.Wait()
+	if len(got) != 1 || got[0] != "0123456789ab" {
+		t.Fatalf("closed = %v", got)
+	}
+}

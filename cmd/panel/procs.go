@@ -113,8 +113,8 @@ func (t *procTracker) update(samples []winutil.ProcSample, now time.Time, cpus, 
 
 // pollProcesses samples until ctx ends. A failed snapshot keeps the last list and
 // marks the domain as an error, so clients see it instead of a silently frozen list.
-func pollProcesses(ctx context.Context, cfg config.Processes, sysRoot string, h *hub.Hub, log *slog.Logger) {
-	var tr procTracker
+func pollProcesses(ctx context.Context, cfg config.Processes, sysRoot string, appsOn bool, h *hub.Hub, log *slog.Logger) {
+	var tr, all procTracker
 	filter := newProcFilter(sysRoot, cfg)
 	failing := false
 	var total float64
@@ -126,9 +126,24 @@ func pollProcesses(ctx context.Context, cfg config.Processes, sysRoot string, h 
 			}
 			failing = true
 			h.UpdateProcesses(hub.ProcessesUpdate{Fault: hub.StateError})
+			if appsOn {
+				h.UpdateApps(hub.AppsUpdate{Fault: hub.StateError})
+			}
 			return
 		}
 		failing = false
+		if appsOn {
+			// every app, not just the top N: a hung one may be using nothing
+			if totals, ok := all.update(samples, time.Now(), runtime.NumCPU(), len(samples), filter); ok {
+				wins, err := winutil.AppWindows()
+				if err != nil {
+					log.Warn("window list failed", "err", err)
+					h.UpdateApps(hub.AppsUpdate{Fault: hub.StateError})
+				} else {
+					h.UpdateApps(hub.AppsUpdate{Items: openApps(totals, samples, wins)})
+				}
+			}
+		}
 		if items, ok := tr.update(samples, time.Now(), runtime.NumCPU(), cfg.TopN, filter); ok {
 			if total == 0 { // constant for the life of the process; retry only while unknown
 				if t, err := winutil.TotalMemory(); err == nil {

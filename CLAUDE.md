@@ -78,7 +78,7 @@ ruta canónica y el `Makefile` es una comodidad, no la fuente de verdad.
 ```
 GET  /                 → web/index.html
 GET  /healthz          → 200 {"ok":true}
-GET  /api/stream       → text/event-stream; eventos: hello, sensors, processes, docker, media, vm, ci, actions
+GET  /api/stream       → text/event-stream; eventos: hello, sensors, processes, apps, docker, media, vm, ci, actions
 GET  /api/media/cover?v=<id> → imagen de la portada actual | 404 not_found (sin auth)
 GET  /api/logs/{proyecto}            → 200 {kind, name, containers, lines}   (exigen bearer;
 GET  /api/logs/container/{id}          ver regla 7)  401 unauthorized | 404 not_found
@@ -135,7 +135,10 @@ no los dupliques como constantes en el código.
    contenedores que el propio servidor obtuvo en su último sondeo de `docker ps`;
    `<nombre>` debe ser un proyecto de Compose de esa misma lista (nunca entra al `argv`:
    el servidor usa los IDs que él mismo listó para ese proyecto). Si no, `404
-   unknown_action`. Verbos: solo `start` y `stop`. Nunca añadas un endpoint que ejecute un
+   unknown_action`. Verbos: solo `start` y `stop`. Y la familia `app.kill.<id>` (D-36, solo con
+   `actions.apps.enabled`): `<id>` son 12 hex en minúscula que figuran en el último evento
+   `apps`; el servidor cierra las ventanas de esa app, y termina sus procesos solo si no
+   responde. Los procesos protegidos nunca se listan. Nunca añadas un endpoint que ejecute un
    comando, ruta o argumento proveniente del cliente; esas familias son la única
    excepción.
 2. **`exec.Command` con argv fijo** armado desde `config.yaml`. Jamás `cmd /c`,
@@ -157,7 +160,7 @@ no los dupliques como constantes en el código.
    par encender/apagar es trabajo de la interfaz: al pulsar uno se bloquea y se desbloquea
    el contrario al instante. (Antes: 1 acción cada 2 s. `rate_limit_ms` del `config.yaml`
    se acepta y se ignora.)
-9. Las acciones destructivas (`docker.stop`, `vm.stop`, `container.stop`, `project.stop`) exigen **doble confirmación en
+9. Las acciones destructivas (`docker.stop`, `vm.stop`, `container.stop`, `project.stop`, `app.kill`) exigen **doble confirmación en
    el cliente**. Esa confirmación es de interfaz, no de protocolo: no inventes un
    parámetro `confirm` en la API.
 10. El servicio corre **sin elevación**. Si algo parece necesitar privilegios de

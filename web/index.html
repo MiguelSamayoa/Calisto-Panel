@@ -150,6 +150,17 @@
   #volTrack { flex: 1; min-height: 0; width: 44px; position: relative; overflow: hidden; border-radius: 22px; background: #262626; touch-action: none; }
   #volFill { position: absolute; left: 0; right: 0; bottom: 0; height: var(--p, 0%); background: var(--run); }
 
+  /* ---- panel Apps (p3): open apps and a button to close each one ---- */
+  #p3 { display: flex; flex-direction: column; gap: 6px; }
+  .task { flex: none; display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 6px 12px; }
+  .task.hung { border-color: var(--bad); }
+  .task .tn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .task .tn small { display: block; font-weight: 400; color: var(--dim); font-size: .75rem; }
+  .task.hung .tn small { color: var(--bad); }
+  .task .tv { color: var(--dim); font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .task .act { min-height: 44px; min-width: 120px; }
+  #p3.old .task { opacity: .45; }
+
   /* ---- action buttons (shared) ---- */
   .act { background: #151515; border: 1px solid var(--line); border-radius: 10px; min-height: 52px; min-width: 96px; padding: 6px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
   .act:disabled { opacity: .35; cursor: default; }
@@ -266,6 +277,7 @@
     <button type="button">Sistema</button>
     <button type="button">Docker</button>
     <button type="button">Pipelines</button>
+    <button type="button">Apps</button>
   </nav>
   <button id="gear" type="button" aria-label="Ajustes">&#9881;</button>
 </header>
@@ -380,6 +392,8 @@
     <h2 class="ciTitle">Pipelines</h2>
     <div id="ci"></div>
   </section>
+
+  <section class="page" id="p3" aria-label="Apps"></section>
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -438,6 +452,8 @@
   var chartMin = 1;            // time window of the charts, in minutes
   var buttons = {};            // static action id -> ui
   var dockUIs = [];            // buttons of the last docker render
+  var appUIs = [];             // buttons of the last apps render
+  var lastApps = null;
   var confirmRequired = [];
   var liveActions = {};        // action id -> latest item of the actions event
   var armTimers = {};          // action id -> {ui, timer} of the "¿Confirmar?" window
@@ -1034,7 +1050,7 @@
   }
 
   function allUIs() {
-    return Object.keys(buttons).map(function (id) { return buttons[id]; }).concat(dockUIs);
+    return Object.keys(buttons).map(function (id) { return buttons[id]; }).concat(dockUIs, appUIs);
   }
 
   // Start/stop actions come in pairs. After one is pressed it locks and its opposite
@@ -1243,6 +1259,7 @@
   function refreshAll() {
     Object.keys(buttons).forEach(function (id) { showAction(buttons[id], liveActions[id]); });
     if (lastDocker) { renderDocker(lastDocker); }
+    if (lastApps) { renderApps(lastApps); }
     refreshMediaButtons();
   }
 
@@ -1254,6 +1271,34 @@
       else if (it.state === 'ok') { settleIntent(it.id); }
     });
     refreshAll();
+  }
+
+  // ---- open apps ----
+  // Rebuilt on every event, like the docker list. A responding app is asked to close; one
+  // that is not responding is terminated by the server, and the button says so.
+  function renderApps(data) {
+    lastApps = data;
+    var box = $('p3');
+    box.textContent = '';
+    box.className = 'page' + (data.state === 'ok' ? '' : ' old');
+    appUIs = [];
+    if (!data.items.length) { box.appendChild(el('div', 'empty', data.state === 'ok' ? 'No hay apps abiertas' : STATE_TEXT[data.state] || data.state)); return; }
+    data.items.forEach(function (a) {
+      var id = 'app.kill.' + a.id;
+      var row = el('div', 'task' + (a.hung ? ' hung' : ''));
+      var name = el('div', 'tn', a.label.replace(/\.exe$/i, ''));
+      name.appendChild(el('small', '', a.hung ? 'No responde' : a.count + (a.count > 1 ? ' procesos' : ' proceso')));
+      row.appendChild(name);
+      row.appendChild(el('span', 'tv', 'CPU ' + a.cpu.toFixed(1) + ' % · ' + formatBytes(a.mem)));
+      var text = a.hung ? 'Forzar cierre' : 'Cerrar';
+      var ui = makeUI(id, function () { return text; });
+      ui.el.addEventListener('click', function () { onTap(id, ui); });
+      adoptArm(id, ui);
+      showAction(ui, liveActions[id]);
+      appUIs.push(ui);
+      row.appendChild(ui.el);
+      box.appendChild(row);
+    });
   }
 
   // ---- docker: list view ----
@@ -1564,7 +1609,11 @@
     es.onerror = function () { connected = false; refreshStatus(); };
     listen(es, 'hello', function (h) {
       confirmRequired = h.confirmRequired || [];
-      dockerEnabled = (h.dynamicActions || []).length > 0;
+      dockerEnabled = (h.dynamicActions || []).indexOf('container.start') >= 0;
+      if ((h.dynamicActions || []).indexOf('app.kill') < 0) {
+        $('p3').textContent = '';
+        $('p3').appendChild(el('div', 'empty', 'El administrador de apps está deshabilitado en la configuración.'));
+      }
       buildButtons(h.actions || []);
       if (!dockerEnabled) {
         $('containers').textContent = '';
@@ -1574,6 +1623,7 @@
     listen(es, 'sensors', renderSensors);
     listen(es, 'processes', renderProcesses);
     listen(es, 'docker', renderDocker);
+    listen(es, 'apps', renderApps);
     listen(es, 'media', renderMedia);
     listen(es, 'vm', renderVM);
     listen(es, 'ci', renderCI);

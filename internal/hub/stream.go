@@ -51,6 +51,9 @@ func (h *Hub) subscribe() *subscriber {
 	s.ch <- frame("sensors", h.sensorsPayloadLocked())
 	s.ch <- frame("ci", h.ciPayloadLocked())
 	s.ch <- frame("processes", h.processesPayloadLocked())
+	if h.appsOn {
+		s.ch <- frame("apps", h.appsPayloadLocked())
+	}
 	if h.dockerOn {
 		s.ch <- frame("docker", h.dockerPayloadLocked())
 	}
