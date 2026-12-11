@@ -63,6 +63,7 @@ func run(configPath string) error {
 	exec := actions.New(ctx, cfg.Actions, actions.Deps{
 		Run: winutil.Run,
 		CloseApp: appCloser{
+			session:   winutil.CurrentSession(),
 			filter:    newProcFilter(os.Getenv("SystemRoot"), cfg.Processes),
 			processes: winutil.Processes,
 			windows:   winutil.AppWindows,

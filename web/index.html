@@ -1274,8 +1274,8 @@
   }
 
   // ---- open apps ----
-  // Rebuilt on every event, like the docker list. A responding app is asked to close; one
-  // that is not responding is terminated by the server, and the button says so.
+  // Rebuilt on every event, like the docker list. A responding app with a window is asked
+  // to close; a hung or background one is terminated by the server, and the button says so.
   function renderApps(data) {
     lastApps = data;
     var box = $('p3');
@@ -1287,10 +1287,10 @@
       var id = 'app.kill.' + a.id;
       var row = el('div', 'task' + (a.hung ? ' hung' : ''));
       var name = el('div', 'tn', a.label.replace(/\.exe$/i, ''));
-      name.appendChild(el('small', '', a.hung ? 'No responde' : a.count + (a.count > 1 ? ' procesos' : ' proceso')));
+      name.appendChild(el('small', '', a.hung ? 'No responde' : (a.window ? '' : 'En segundo plano · ') + a.count + (a.count > 1 ? ' procesos' : ' proceso')));
       row.appendChild(name);
       row.appendChild(el('span', 'tv', 'CPU ' + a.cpu.toFixed(1) + ' % · ' + formatBytes(a.mem)));
-      var text = a.hung ? 'Forzar cierre' : 'Cerrar';
+      var text = a.hung ? 'Forzar cierre' : a.window ? 'Cerrar' : 'Finalizar';
       var ui = makeUI(id, function () { return text; });
       ui.el.addEventListener('click', function () { onTap(id, ui); });
       adoptArm(id, ui);

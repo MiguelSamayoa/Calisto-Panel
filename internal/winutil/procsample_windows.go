@@ -19,6 +19,11 @@ type ProcSample struct {
 	// Private is the private commit in bytes (PrivateUsage), which does not double
 	// count pages shared between the many processes of a browser.
 	Private uint64
+	// Parent is the pid that started it (possibly reused by now: compare Created).
+	// Session is 0 for services; Created orders a process against its parent.
+	Parent  uint32
+	Session uint32
+	Created uint64
 }
 
 var procGetProcessMemoryInfo = windows.NewLazySystemDLL("kernel32.dll").NewProc("K32GetProcessMemoryInfo")
@@ -54,7 +59,8 @@ func Processes() ([]ProcSample, error) {
 	var out []ProcSample
 	for {
 		if entry.ProcessID != 0 {
-			s := ProcSample{PID: entry.ProcessID, Name: windows.UTF16ToString(entry.ExeFile[:])}
+			s := ProcSample{PID: entry.ProcessID, Name: windows.UTF16ToString(entry.ExeFile[:]), Parent: entry.ParentProcessID}
+			_ = windows.ProcessIdToSessionId(s.PID, &s.Session) // stays 0 (a service) on failure
 			fill(&s)
 			out = append(out, s)
 		}
@@ -79,6 +85,7 @@ func fill(s *ProcSample) {
 	}
 	var created, exited, kernel, user windows.Filetime
 	if windows.GetProcessTimes(h, &created, &exited, &kernel, &user) == nil {
+		s.Created = filetime(created)
 		s.CPU = time.Duration(filetime(kernel)+filetime(user)) * 100 // 100 ns ticks
 	}
 	var c processMemoryCountersEx
@@ -112,4 +119,11 @@ func TotalMemory() (uint64, error) {
 		return 0, fmt.Errorf("reading total memory: %w", err)
 	}
 	return m.TotalPhys, nil
+}
+
+// CurrentSession is the Windows session the panel runs in.
+func CurrentSession() uint32 {
+	var id uint32
+	_ = windows.ProcessIdToSessionId(windows.GetCurrentProcessId(), &id)
+	return id
 }

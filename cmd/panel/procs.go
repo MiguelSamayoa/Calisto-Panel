@@ -115,6 +115,7 @@ func (t *procTracker) update(samples []winutil.ProcSample, now time.Time, cpus, 
 // marks the domain as an error, so clients see it instead of a silently frozen list.
 func pollProcesses(ctx context.Context, cfg config.Processes, sysRoot string, appsOn bool, h *hub.Hub, log *slog.Logger) {
 	var tr, all procTracker
+	session := winutil.CurrentSession()
 	filter := newProcFilter(sysRoot, cfg)
 	failing := false
 	var total float64
@@ -134,13 +135,14 @@ func pollProcesses(ctx context.Context, cfg config.Processes, sysRoot string, ap
 		failing = false
 		if appsOn {
 			// every app, not just the top N: a hung one may be using nothing
-			if totals, ok := all.update(samples, time.Now(), runtime.NumCPU(), len(samples), filter); ok {
-				wins, err := winutil.AppWindows()
-				if err != nil {
-					log.Warn("window list failed", "err", err)
-					h.UpdateApps(hub.AppsUpdate{Fault: hub.StateError})
-				} else {
-					h.UpdateApps(hub.AppsUpdate{Items: openApps(totals, samples, wins)})
+			wins, err := winutil.AppWindows()
+			if err != nil {
+				log.Warn("window list failed", "err", err)
+				h.UpdateApps(hub.AppsUpdate{Fault: hub.StateError})
+			} else {
+				mine := userApps(samples, wins, filter, session)
+				if totals, ok := all.update(mine, time.Now(), runtime.NumCPU(), len(mine), filter); ok {
+					h.UpdateApps(hub.AppsUpdate{Items: openApps(totals, mine, wins)})
 				}
 			}
 		}

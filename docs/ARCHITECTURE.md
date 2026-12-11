@@ -162,14 +162,18 @@ Solo con `actions.apps.enabled`. Mismo sondeo y cadencia que `processes`.
 
 ```
 event: apps
-data: {"ts":"...","state":"ok","items":[{"id":"3f2a9c0b1d4e","label":"chrome.exe","cpu":2.1,"mem":912000000,"count":14,"hung":false}]}
+data: {"ts":"...","state":"ok","items":[{"id":"3f2a9c0b1d4e","label":"chrome.exe","cpu":2.1,"mem":912000000,"count":14,"window":true,"hung":false}]}
 ```
 
-Lista las apps (mismo criterio que `processes`) que tienen una ventana de barra de tareas.
-`id` es un hash del nombre del ejecutable; `hung` es lo que Windows marca como "no
-responde". Van primero las que no responden y luego por memoria. Nunca se listan
-`explorer.exe`, `panel.exe`, `LibreHardwareMonitor.exe`, `vmware-vmx.exe`, `vmmem` ni
-`vmmemWSL`.
+Lista las apps (mismo criterio que `processes`) de la sesión del usuario, con o sin
+ventana, en cualquier escritorio virtual. Un proceso hijo se suma a la app que lo abrió si
+no tiene ventana propia o está instalado dentro de su carpeta (los juegos bajo `steamapps`
+siempre van aparte). `id` es un hash del nombre del ejecutable; `window` es falso para lo
+que solo corre en segundo plano; `hung` es lo que Windows marca como "no responde". Van
+primero las que no responden, luego las que tienen ventana, cada grupo por memoria. Los
+servicios (sesión 0) no aparecen, y nunca se listan ni se terminan `explorer.exe`,
+`panel.exe`, `LibreHardwareMonitor.exe`, `vmware-vmx.exe`, `vmmem`, `vmmemWSL` ni
+`com.docker.backend.exe`. `processes.exclude` oculta apps enteras (no sus auxiliares).
 
 ### Evento `docker`
 
@@ -473,9 +477,9 @@ Límites conocidos:
 
 Solo con `actions.apps.enabled`. `<id>` son 12 hex en minúscula que deben figurar en el
 último evento `apps`; si no, `404 unknown_action`. Al ejecutarse se vuelve a mirar la
-máquina: si ninguna ventana de la app está colgada se envía `WM_CLOSE` (la app puede pedir
-guardar en el PC, y `ok` solo significa que se le pidió); si alguna no responde se termina
-con `TerminateProcess` cada proceso de esa app, comprobando antes que el PID siga siendo
+máquina: si la app tiene ventanas y ninguna está colgada se envía `WM_CLOSE` (puede pedir
+guardar en el PC o irse a la bandeja, y `ok` solo significa que se le pidió); si alguna no
+responde, o la app no tiene ventana, se termina con `TerminateProcess` cada proceso de esa app, comprobando antes que el PID siga siendo
 del mismo ejecutable. Sin `argv`. Bearer como todo `POST`, `409` si ya está en curso y
 doble confirmación en el cliente.
 
@@ -753,7 +757,7 @@ Consecuencias aceptadas:
 | D-33 | Gráficas de 1 y 5 min con el historial **en el cliente** (memoria de la página + copia en `localStorage` cada 15 s) | historial en el servidor; base de datos; sin gráficas | El usuario pidió gráficas de CPU, RAM, temperaturas y red con ventana de 1 o 5 min. Un buffer de 6 min son ~70 puntos por sensor: cabe en el teléfono, y guardarlo allí respeta D-24 (el PC sigue sin almacenar nada) y la regla de no unir dominios. Se pierde si se borran los datos del navegador del teléfono, y una caída de red deja un hueco (la línea se corta, no se interpola). RAM se grafica como % de la memoria instalada (`memTotal` del evento `processes`) para compartir el eje 0-100 con la CPU. Rangos, colores y niveles de peligro son de presentación y viven en `web/index.html` |
 | D-34 | Volumen con barra arrastrable: `media.volume.<0-100>` + lectura en el evento `media` | solo teclas de volumen (±2 %); endpoint con valor libre | El usuario quiere una barra. Fijar un nivel exacto exige que el cliente envíe un número, lo que choca con la regla 3. Se acota como D-31: el entero tiene forma canónica 0-100, no entra a ningún `argv` y solo alimenta `SetMasterVolumeLevelScalar`. El nivel real se publica en el evento `media` para que la barra siga a los cambios hechos en el PC |
 | D-35 | Varias sesiones SMTC y volumen por app: `media.session.<verbo>.<sid>` y `media.app.volume.<aid>.<n>`, ids validados contra la última lista publicada | solo la sesión actual; PID como id; endpoint con nombre de proceso libre | El usuario quiere ver todo lo que suena y mezclar por app (como EarTrumpet). Ids = hash estable del nombre de app (no índice ni PID, que cambian o se reciclan); el servidor solo acepta ids que él mismo listó, igual que D-31. Sin argv ni procesos |
-| D-36 | Pestaña Apps: `app.kill.<id>` sobre las apps con ventana que el servidor listó; cierre normal, forzado solo si no responde | `taskkill`; aceptar PID o nombre del cliente; listar todos los procesos | Cerrar una app colgada desde el teléfono sin abrir el Administrador de tareas, sin que el cliente nombre nada que el servidor no haya visto |
+| D-36 | Pestaña Apps: `app.kill.<id>` sobre las apps con ventana que el servidor listó; cierre normal, forzado si no responde o está en segundo plano | `taskkill`; aceptar PID o nombre del cliente; listar todos los procesos | Cerrar una app colgada desde el teléfono sin abrir el Administrador de tareas, sin que el cliente nombre nada que el servidor no haya visto |
 
 ---
 

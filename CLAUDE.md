@@ -138,7 +138,7 @@ no los dupliques como constantes en el código.
    unknown_action`. Verbos: solo `start` y `stop`. Y la familia `app.kill.<id>` (D-36, solo con
    `actions.apps.enabled`): `<id>` son 12 hex en minúscula que figuran en el último evento
    `apps`; el servidor cierra las ventanas de esa app, y termina sus procesos solo si no
-   responde. Los procesos protegidos nunca se listan. Nunca añadas un endpoint que ejecute un
+   responde o si no tiene ventana (segundo plano). Los procesos protegidos nunca se listan. Nunca añadas un endpoint que ejecute un
    comando, ruta o argumento proveniente del cliente; esas familias son la única
    excepción.
 2. **`exec.Command` con argv fijo** armado desde `config.yaml`. Jamás `cmd /c`,

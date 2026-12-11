@@ -32,10 +32,11 @@ var (
 )
 
 const (
-	gwOwner        = 4
-	wsExToolWindow = 0x80
-	dwmwaCloaked   = 14
-	wmClose        = 0x10
+	gwOwner         = 4
+	wsExToolWindow  = 0x80
+	dwmwaCloaked    = 14
+	dwmCloakedShell = 2
+	wmClose         = 0x10
 )
 
 var gwlExStyle = -20
@@ -60,10 +61,12 @@ func collectWindow(h, _ uintptr) uintptr {
 	if n, _, _ := procGetWindowTextLength.Call(h); n == 0 {
 		return 1
 	}
-	var cloaked uint32 // hidden by the shell: suspended store apps, other virtual desktops
+	// DWM_CLOAKED_SHELL is how a window on another virtual desktop looks: it counts. Any
+	// other cloaking means the app itself keeps the window hidden.
+	var cloaked uint32
 	procDwmGetWindowAttribute.Call(h, dwmwaCloaked, uintptr(unsafe.Pointer(&cloaked)), unsafe.Sizeof(cloaked))
 	hung, _, _ := procIsHungAppWindow.Call(h)
-	if cloaked != 0 && hung == 0 {
+	if cloaked != 0 && cloaked != dwmCloakedShell && hung == 0 {
 		return 1
 	}
 	var pid uint32

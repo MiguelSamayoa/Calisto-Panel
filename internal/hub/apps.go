@@ -4,12 +4,13 @@ import "time"
 
 // OpenApp is one application with a window: what the phone can ask to close.
 type OpenApp struct {
-	ID    string  `json:"id"` // 12 hex digits, the key of app.kill.<id>
-	Label string  `json:"label"`
-	CPU   float64 `json:"cpu"`
-	Mem   float64 `json:"mem"`
-	Count int     `json:"count"`
-	Hung  bool    `json:"hung"` // Windows reports it as not responding
+	ID     string  `json:"id"` // 12 hex digits, the key of app.kill.<id>
+	Label  string  `json:"label"`
+	CPU    float64 `json:"cpu"`
+	Mem    float64 `json:"mem"`
+	Count  int     `json:"count"`
+	Window bool    `json:"window"` // false: runs only in the background
+	Hung   bool    `json:"hung"`   // Windows reports it as not responding
 }
 
 // AppsUpdate is one poll of the apps domain.
